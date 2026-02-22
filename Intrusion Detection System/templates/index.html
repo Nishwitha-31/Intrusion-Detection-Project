@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IDS Dashboard</title>
+    <style>
+        body {
+            background: #eef2f7;
+            font-family: Arial;
+            padding: 40px;
+        }
+        .container {
+            width: 800px;
+            margin: auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .box {
+            display: inline-block;
+            width: 240px;
+            height: 150px;
+            background: white;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #c9c9c9;
+            vertical-align: top;
+        }
+        .box h2 {
+            font-size: 20px;
+        }
+        .upload-area {
+            margin-top: 25px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #cfcfcf;
+        }
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Intrusion Detection Dashboard</h1>
+
+    <div class="box">
+        <h2>Semantic Analysis</h2>
+        <p>Checks anomalies in packet behavior using trained ML model.</p>
+    </div>
+
+    <div class="box">
+        <h2>CPU Optimization</h2>
+        <p>Ensures efficient processing of IDS predictions.</p>
+    </div>
+
+    <div class="box">
+        <h2>Model Accuracy</h2>
+        <p><b>{{ accuracy }}%</b></p>
+    </div>
+
+    <div class="upload-area">
+        <h3>Upload Log File</h3>
+        <form method="POST" action="/upload" enctype="multipart/form-data">
+            <input type="file" name="logfile" required>
+            <button type="submit">Upload File</button>
+        </form>
+
+        <br>
+
+        <form action="/scan">
+            <button type="submit">Start Scanning</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
