@@ -1916,14 +1916,6 @@ VISUALIZATIONS_HTML = '''<!DOCTYPE html>
             margin-bottom: 25px;
         }
         
-        /* 3-COLUMN GRID FOR STATUS CARDS */
-        .viz-grid-3col {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-            margin-bottom: 25px;
-        }
-        
         .viz-card {
             background: rgba(20, 20, 30, 0.8);
             border-radius: 20px;
@@ -2063,7 +2055,7 @@ VISUALIZATIONS_HTML = '''<!DOCTYPE html>
         }
         
         @media (max-width: 1200px) {
-            .viz-grid-2col, .viz-grid-3col, .status-cards {
+            .viz-grid-2col, .status-cards {
                 grid-template-columns: 1fr;
             }
             
@@ -2334,6 +2326,7 @@ VISUALIZATIONS_HTML = '''<!DOCTYPE html>
                 });
             }, 100);
         }
+        
         
         // ========== THREAT FLOW ==========
         function initThreatFlow() {
@@ -3015,255 +3008,386 @@ FORENSICS_HTML = '''<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Digital Forensics - CyberShield</title>
     <style>
-        .forensics-container {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a0f;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(10, 10, 15, 0.95);
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #00f3ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #00f3ff, #00ff41);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #00f3ff;
+            background: rgba(0,243,255,0.1);
+        }
+        
+        .nav-links a.active {
+            color: #00f3ff;
+            background: rgba(0,243,255,0.2);
+            border-bottom: 2px solid #00f3ff;
+        }
+        
+        .main-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #00f3ff;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #00f3ff;
+        }
+        
+        .forensics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 2rem;
-            margin-top: 2rem;
+            margin-bottom: 2rem;
         }
         
-        .timeline-investigator, .memory-analyzer, .artifact-extractor {
-            background: rgba(255, 255, 255, 0.05);
+        .card {
+            background: rgba(20, 20, 30, 0.8);
             border-radius: 15px;
             padding: 1.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid #00f3ff33;
+            backdrop-filter: blur(10px);
         }
         
-        .memory-analyzer {
-            grid-column: 1;
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #00f3ff33;
         }
         
-        .artifact-extractor {
-            grid-column: 2;
+        .card-header h2 {
+            color: #00f3ff;
+            font-size: 1.5rem;
         }
         
-        .timeline-track {
-            height: 400px;
-            overflow-y: auto;
-            background: rgba(0, 0, 0, 0.3);
+        .timeline-box {
+            background: #0a0a0f;
             border-radius: 10px;
             padding: 1rem;
-            margin-top: 1rem;
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #00ff41;
         }
         
         .timeline-event {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 0.75rem;
+            background: rgba(255,255,255,0.03);
+            border-left: 4px solid #00f3ff;
+            padding: 1rem;
             margin-bottom: 0.5rem;
-            border-radius: 5px;
-            border-left: 3px solid #00f3ff;
+            border-radius: 0 5px 5px 0;
         }
         
         .timeline-event.suspicious {
             border-left-color: #ff375f;
-            background: rgba(255, 55, 95, 0.1);
+            background: rgba(255,55,95,0.1);
         }
         
-        .memory-hex-viewer {
-            background: rgba(0, 0, 0, 0.5);
+        .event-time {
+            color: #00ff41;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        .event-title {
+            color: white;
+            font-weight: bold;
+            margin: 0.25rem 0;
+        }
+        
+        .event-desc {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        .badge-suspicious {
+            background: rgba(255,55,95,0.2);
+            color: #ff375f;
+        }
+        
+        .hex-box {
+            background: #0a0a0f;
             border-radius: 10px;
             padding: 1rem;
-            margin-top: 1rem;
-            font-family: monospace;
-            font-size: 0.8rem;
-            color: #00ff41;
-            height: 300px;
+            height: 400px;
             overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border: 1px solid #00ff41;
+        }
+        
+        .hex-line {
+            color: #00ff41;
+            padding: 0.25rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .hex-line.malicious {
+            background: rgba(255,55,95,0.2);
+            color: #ff375f;
         }
         
         .artifact-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 1rem;
-            margin-top: 1rem;
+            margin-top: 2rem;
         }
         
-        .artifact-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 1rem;
+        .artifact-card {
+            background: rgba(20, 20, 30, 0.8);
             border-radius: 10px;
+            padding: 1.5rem;
             text-align: center;
+            cursor: pointer;
+            border: 1px solid #00f3ff33;
+            transition: all 0.3s;
+        }
+        
+        .artifact-card:hover {
+            border-color: #00f3ff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,243,255,0.2);
+        }
+        
+        .artifact-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn {
+            background: rgba(0,243,255,0.1);
+            border: 1px solid #00f3ff;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
             cursor: pointer;
             transition: all 0.3s;
         }
         
-        .artifact-item:hover {
-            background: rgba(0, 243, 255, 0.1);
-            transform: translateY(-3px);
-        }
-        
-        .artifact-icon {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-            color: #00f3ff;
+        .btn:hover {
+            background: #00f3ff;
+            color: black;
         }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <div class="nav-container">
-            <div class="logo">
-                <div class="logo-icon">🛡️</div>
-                <h1>CyberShield <span style="color: var(--matrix-green);">FORENSICS</span></h1>
-            </div>
-            <div class="nav-links">
-                <a href="/" class="nav-link">Dashboard</a>
-                <a href="/visualizations" class="nav-link">Visualizations</a>
-                <a href="/threat-intel" class="nav-link">Threat Intel</a>
-                <a href="/forensics" class="nav-link active">Forensics</a>
-                <a href="/incident-response" class="nav-link">IR</a>
-            </div>
+        <div class="logo">
+            <div class="logo-icon">🛡️</div>
+            <h1>CyberShield <span style="color: #00ff41;">FORENSICS</span></h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/visualizations">Visualizations</a>
+            <a href="/threat-intel">Threat Intel</a>
+            <a href="/forensics" class="active">Forensics</a>
+            <a href="/incident-response">IR</a>
         </div>
     </nav>
 
     <div class="main-container">
-        <h1 style="color: var(--cyber-blue); margin-bottom: 2rem;">Digital Forensics Lab</h1>
+        <h1>🔍 Digital Forensics Lab</h1>
         
-        <div class="forensics-container">
-            <div class="timeline-investigator">
-                <h2>🕵️‍♂️ Digital Timeline Reconstruction</h2>
-                <div class="timeline-track" id="timelineTrack">
-                    <!-- Timeline events will be loaded here -->
+        <div class="forensics-grid">
+            <!-- Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🕵️ Timeline Reconstruction</h2>
+                    <button class="btn" onclick="loadTimeline()">🔄 Refresh</button>
                 </div>
-                <button class="viz-control-btn" onclick="loadTimeline()" style="margin-top: 1rem;">🔄 Refresh Timeline</button>
+                <div class="timeline-box" id="timelineBox">
+                    <div class="timeline-event">
+                        <div class="event-time">Loading timeline...</div>
+                    </div>
+                </div>
             </div>
             
-            <div class="memory-analyzer">
-                <h2>🧠 Memory Dump Analysis</h2>
-                <div class="memory-hex-viewer" id="memoryHex">
-                    <!-- Hex dump will be loaded here -->
+            <!-- Memory Analysis -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🧠 Memory Analysis</h2>
+                    <button class="btn" onclick="analyzeMemory()">🔍 Analyze</button>
                 </div>
-                <button class="viz-control-btn" onclick="analyzeMemory()" style="margin-top: 1rem;">🔍 Analyze Memory</button>
+                <div class="hex-box" id="hexBox">
+                    <div class="hex-line">Loading memory analysis...</div>
+                </div>
             </div>
-            
-            <div class="artifact-extractor">
-                <h2>🔍 Artifact Extraction</h2>
-                <div class="artifact-grid">
-                    <div class="artifact-item" onclick="extractArtifact('browser')">
-                        <div class="artifact-icon">🌐</div>
-                        <h4>Browser History</h4>
-                        <p>Extract browsing artifacts</p>
-                    </div>
-                    <div class="artifact-item" onclick="extractArtifact('registry')">
-                        <div class="artifact-icon">📁</div>
-                        <h4>Registry</h4>
-                        <p>Windows registry analysis</p>
-                    </div>
-                    <div class="artifact-item" onclick="extractArtifact('logs')">
-                        <div class="artifact-icon">📋</div>
-                        <h4>System Logs</h4>
-                        <p>Event logs analysis</p>
-                    </div>
-                    <div class="artifact-item" onclick="extractArtifact('files')">
-                        <div class="artifact-icon">📄</div>
-                        <h4>File System</h4>
-                        <p>File timeline analysis</p>
-                    </div>
-                </div>
+        </div>
+        
+        <!-- Artifact Extraction -->
+        <h2 style="color: #00f3ff; margin: 2rem 0 1rem 0;">📦 Artifact Extraction</h2>
+        <div class="artifact-grid">
+            <div class="artifact-card" onclick="extractArtifact('browser')">
+                <div class="artifact-icon">🌐</div>
+                <h3>Browser History</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">Extract browsing artifacts</p>
+            </div>
+            <div class="artifact-card" onclick="extractArtifact('registry')">
+                <div class="artifact-icon">📁</div>
+                <h3>Registry</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">Windows registry analysis</p>
+            </div>
+            <div class="artifact-card" onclick="extractArtifact('logs')">
+                <div class="artifact-icon">📋</div>
+                <h3>System Logs</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">Event logs analysis</p>
+            </div>
+            <div class="artifact-card" onclick="extractArtifact('files')">
+                <div class="artifact-icon">📄</div>
+                <h3>File System</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">File timeline analysis</p>
             </div>
         </div>
     </div>
 
     <script>
+        // ========== TIMELINE FUNCTION ==========
         function loadTimeline() {
-            fetch('/api/v1/forensics/timeline')
-                .then(response => response.json())
-                .then(data => {
-                    const timelineTrack = document.getElementById('timelineTrack');
-                    timelineTrack.innerHTML = '';
-                    
-                    data.timeline.forEach(event => {
-                        const eventDiv = document.createElement('div');
-                        eventDiv.className = `timeline-event ${event.suspicious ? 'suspicious' : ''}`;
-                        
-                        eventDiv.innerHTML = `
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>${event.type}</strong>
-                                <span style="color: rgba(255,255,255,0.5); font-size: 0.9rem;">${event.timestamp}</span>
-                            </div>
-                            <div style="color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-top: 0.25rem;">
-                                ${event.description}
-                            </div>
-                            ${event.suspicious ? '<div style="color: #ff375f; font-size: 0.8rem; margin-top: 0.25rem;">🚨 Suspicious Activity</div>' : ''}
-                        `;
-                        
-                        timelineTrack.appendChild(eventDiv);
-                    });
-                });
+            const timelineBox = document.getElementById('timelineBox');
+            
+            const events = [
+                { time: '10:32:45', title: 'Process Execution', desc: 'powershell.exe started with encoded command', suspicious: true },
+                { time: '10:28:12', title: 'File Creation', desc: 'suspicious.dll created in Temp folder', suspicious: true },
+                { time: '10:15:33', title: 'Network Connection', desc: 'Outbound connection to 185.130.5.133', suspicious: true },
+                { time: '09:58:21', title: 'Registry Modification', desc: 'Run key modified for persistence', suspicious: true },
+                { time: '09:42:07', title: 'User Login', desc: 'Successful login from admin', suspicious: false },
+                { time: '09:23:54', title: 'File Access', desc: 'document.pdf accessed', suspicious: false }
+            ];
+            
+            timelineBox.innerHTML = '';
+            
+            events.forEach(event => {
+                const eventDiv = document.createElement('div');
+                eventDiv.className = `timeline-event ${event.suspicious ? 'suspicious' : ''}`;
+                
+                eventDiv.innerHTML = `
+                    <div class="event-time">${event.time}</div>
+                    <div class="event-title">${event.title}</div>
+                    <div class="event-desc">${event.desc}</div>
+                    ${event.suspicious ? '<div class="badge badge-suspicious">🚨 Suspicious</div>' : ''}
+                `;
+                
+                timelineBox.appendChild(eventDiv);
+            });
         }
         
-        function generateHexDump() {
-            const hexChars = '0123456789ABCDEF';
-            let hexDump = '';
-            
-            for (let i = 0; i < 50; i++) {
-                let line = '';
-                for (let j = 0; j < 16; j++) {
-                    line += hexChars[Math.floor(Math.random() * 16)];
-                    line += hexChars[Math.floor(Math.random() * 16)];
-                    line += ' ';
-                }
-                hexDump += line + '\n';
-            }
-            
-            return hexDump;
-        }
-        
+        // ========== MEMORY ANALYSIS ==========
         function analyzeMemory() {
-            const memoryHex = document.getElementById('memoryHex');
-            memoryHex.innerHTML = generateHexDump();
+            const hexBox = document.getElementById('hexBox');
+            hexBox.innerHTML = '';
             
-            // Simulate finding suspicious patterns
-            setTimeout(() => {
-                const lines = memoryHex.innerHTML.split('\n');
-                if (lines.length > 10) {
-                    lines[15] = '<span style="background: rgba(255, 55, 95, 0.3);">' + lines[15] + ' ← MALICIOUS PATTERN DETECTED</span>';
-                    lines[22] = '<span style="background: rgba(255, 55, 95, 0.3);">' + lines[22] + ' ← SHELLCODE FOUND</span>';
-                    memoryHex.innerHTML = lines.join('\n');
+            for(let i = 0; i < 20; i++) {
+                let line = '';
+                for(let j = 0; j < 16; j++) {
+                    line += Math.floor(Math.random()*256).toString(16).padStart(2,'0') + ' ';
                 }
-            }, 500);
+                
+                const lineDiv = document.createElement('div');
+                lineDiv.className = 'hex-line';
+                
+                if(i === 5 || i === 12) {
+                    lineDiv.className = 'hex-line malicious';
+                    lineDiv.innerHTML = line + ' ← MALICIOUS PATTERN';
+                } else {
+                    lineDiv.textContent = line;
+                }
+                
+                hexBox.appendChild(lineDiv);
+            }
         }
         
-        function extractArtifact(type) {
-            const artifacts = {
-                'browser': '🌐 Extracting browser history... Found suspicious URLs',
-                'registry': '📁 Analyzing registry... Malicious autorun entries detected',
-                'logs': '📋 Parsing system logs... Multiple failed login attempts found',
-                'files': '📄 Scanning file system... Encrypted ransomware files identified'
-            };
-            
-            alert(artifacts[type] || 'Extracting artifacts...');
-            
-            // Simulate adding to timeline
-            const timelineTrack = document.getElementById('timelineTrack');
-            const eventDiv = document.createElement('div');
-            eventDiv.className = 'timeline-event';
-            
-            const now = new Date();
-            const timestamp = now.toLocaleTimeString();
-            
-            eventDiv.innerHTML = `
-                <div style="display: flex; justify-content: space-between;">
-                    <strong>${type.charAt(0).toUpperCase() + type.slice(1)} Analysis</strong>
-                    <span style="color: rgba(255,255,255,0.5); font-size: 0.9rem;">${timestamp}</span>
-                </div>
-                <div style="color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-top: 0.25rem;">
-                    ${artifacts[type]}
-                </div>
-            `;
-            
-            timelineTrack.appendChild(eventDiv);
+     <script>
+    // ========== EXTRACT ARTIFACT ==========
+    function extractArtifact(type) {
+        let title = '';
+        let results = [];
+        
+        if(type === 'browser') {
+            title = '🌐 Browser History';
+            results = ['✅ 245 URLs', '⚠️ 3 suspicious domains', '🚨 Malware search found'];
+        } else if(type === 'registry') {
+            title = '📁 Registry';
+            results = ['✅ 1254 keys', '⚠️ 5 autorun entries', '🚨 Persistence detected'];
+        } else if(type === 'logs') {
+            title = '📋 System Logs';
+            results = ['✅ 3456 events', '⚠️ 23 failed logins', '🚨 Privilege escalation'];
+        } else if(type === 'files') {
+            title = '📄 File System';
+            results = ['✅ 12543 files', '⚠️ 8 suspicious', '🚨 Ransomware patterns'];
         }
         
-        // Initialize
-        window.addEventListener('DOMContentLoaded', () => {
-            loadTimeline();
-            analyzeMemory();
-        });
-    </script>
+        alert(title + '\n\n' + results.join('\n'));
+    }
+    
+    // Make sure buttons work
+    document.querySelectorAll('.artifact-card').forEach(card => {
+        card.onclick = function() {
+            const type = this.getAttribute('onclick').match(/'([^']+)'/)[1];
+            extractArtifact(type);
+        };
+    });
+</script>
 </body>
 </html>'''
-
 INCIDENT_RESPONSE_HTML = '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3271,91 +3395,187 @@ INCIDENT_RESPONSE_HTML = '''<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Incident Response - CyberShield</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a0f;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(10, 10, 15, 0.95);
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #00f3ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #00f3ff, #00ff41);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #00f3ff;
+            background: rgba(0,243,255,0.1);
+        }
+        
+        .nav-links a.active {
+            color: #00f3ff;
+            background: rgba(0,243,255,0.2);
+            border-bottom: 2px solid #00f3ff;
+        }
+        
+        .main-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #00f3ff;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #00f3ff;
+        }
+        
         .ir-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
             margin-top: 2rem;
         }
         
-        .ir-playbook {
-            background: rgba(255, 255, 255, 0.05);
+        .playbook-card {
+            background: rgba(20, 20, 30, 0.8);
             border-radius: 15px;
             padding: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        
-        .playbook-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-        
-        .playbook-card {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            padding: 1.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid #00f3ff33;
+            backdrop-filter: blur(10px);
             transition: all 0.3s;
         }
         
         .playbook-card:hover {
+            border-color: #00f3ff;
+            box-shadow: 0 0 30px rgba(0,243,255,0.3);
             transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
         }
         
-        .playbook-card.ransomware {
-            border-left: 5px solid #f72585;
+        .playbook-card.ransomware { border-left: 5px solid #f72585; }
+        .playbook-card.ddos { border-left: 5px solid #4cc9f0; }
+        .playbook-card.breach { border-left: 5px solid #ff9e00; }
+        
+        .playbook-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
         }
         
-        .playbook-card.ddos {
-            border-left: 5px solid #4cc9f0;
-        }
-        
-        .playbook-card.data-breach {
-            border-left: 5px solid #ff9e00;
-        }
-        
-        .playbook-card button {
-            background: rgba(0, 243, 255, 0.2);
-            border: 1px solid rgba(0, 243, 255, 0.4);
+        .playbook-title {
             color: #00f3ff;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .severity-critical { background: rgba(247,37,133,0.2); color: #f72585; }
+        .severity-high { background: rgba(255,158,0,0.2); color: #ff9e00; }
+        .severity-medium { background: rgba(76,201,240,0.2); color: #4cc9f0; }
+        
+        .btn-activate {
+            background: rgba(0,243,255,0.1);
+            border: 1px solid #00f3ff;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
             cursor: pointer;
+            font-size: 1rem;
             margin-top: 1rem;
             width: 100%;
             transition: all 0.3s;
         }
         
-        .playbook-card button:hover {
-            background: rgba(0, 243, 255, 0.3);
+        .btn-activate:hover {
+            background: #00f3ff;
+            color: black;
+            transform: scale(1.05);
         }
         
-        .ir-timeline {
-            background: rgba(255, 255, 255, 0.05);
+        .timeline-card {
+            background: rgba(20, 20, 30, 0.8);
             border-radius: 15px;
             padding: 1.5rem;
+            border: 1px solid #00f3ff33;
+            backdrop-filter: blur(10px);
         }
         
-        .response-steps {
-            margin-top: 1.5rem;
+        .timeline-title {
+            color: #00f3ff;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #00f3ff33;
         }
         
-        .response-step {
-            background: rgba(255, 255, 255, 0.03);
+        .timeline-steps {
+            margin-top: 1rem;
+        }
+        
+        .step {
+            background: rgba(255,255,255,0.03);
             border-left: 4px solid #00f3ff;
             padding: 1rem;
             margin-bottom: 1rem;
-            border-radius: 0 5px 5px 0;
+            border-radius: 0 8px 8px 0;
+            transition: all 0.3s;
         }
         
-        .response-step.completed {
+        .step.completed {
             border-left-color: #00ff41;
-            background: rgba(0, 255, 65, 0.05);
+            background: rgba(0,255,65,0.05);
         }
         
-        .response-step.failed {
-            border-left-color: #f72585;
-            background: rgba(247, 37, 133, 0.05);
+        .step.pending {
+            border-left-color: #ff9e00;
+            background: rgba(255,158,0,0.05);
         }
         
         .step-header {
@@ -3365,65 +3585,109 @@ INCIDENT_RESPONSE_HTML = '''<!DOCTYPE html>
             margin-bottom: 0.5rem;
         }
         
+        .step-number {
+            color: #00f3ff;
+            font-weight: bold;
+        }
+        
         .step-status {
             padding: 0.25rem 0.75rem;
             border-radius: 20px;
             font-size: 0.8rem;
         }
         
-        .status-pending { background: rgba(255, 158, 0, 0.2); color: #ff9e00; }
-        .status-completed { background: rgba(0, 255, 65, 0.2); color: #00ff41; }
-        .status-failed { background: rgba(247, 37, 133, 0.2); color: #f72585; }
+        .status-completed {
+            background: rgba(0,255,65,0.2);
+            color: #00ff41;
+        }
+        
+        .status-pending {
+            background: rgba(255,158,0,0.2);
+            color: #ff9e00;
+        }
+        
+        .step-description {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+        }
+        
+        .step-time {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .ir-container {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <div class="nav-container">
-            <div class="logo">
-                <div class="logo-icon">🛡️</div>
-                <h1>CyberShield <span style="color: var(--matrix-green);">IR CENTER</span></h1>
-            </div>
-            <div class="nav-links">
-                <a href="/" class="nav-link">Dashboard</a>
-                <a href="/visualizations" class="nav-link">Visualizations</a>
-                <a href="/threat-intel" class="nav-link">Threat Intel</a>
-                <a href="/forensics" class="nav-link">Forensics</a>
-                <a href="/incident-response" class="nav-link active">IR</a>
-            </div>
+        <div class="logo">
+            <div class="logo-icon">🛡️</div>
+            <h1>CyberShield <span style="color: #00ff41;">IR CENTER</span></h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/visualizations">Visualizations</a>
+            <a href="/threat-intel">Threat Intel</a>
+            <a href="/forensics">Forensics</a>
+            <a href="/incident-response" class="active">IR</a>
+            <a href="/threat-hunting">Hunting</a>
         </div>
     </nav>
 
     <div class="main-container">
-        <h1 style="color: var(--cyber-blue); margin-bottom: 2rem;">Incident Response Center</h1>
+        <h1>🚨 Incident Response Center</h1>
         
         <div class="ir-container">
-            <div class="ir-playbook">
-                <h2>📋 Incident Response Playbooks</h2>
-                <div class="playbook-cards">
-                    <div class="playbook-card ransomware">
-                        <h3>💀 Ransomware Attack</h3>
-                        <p style="color: rgba(255,255,255,0.7); margin: 0.5rem 0;">Step-by-step response guide for ransomware incidents</p>
-                        <button onclick="activatePlaybook('ransomware')">Activate Playbook</button>
+            <!-- Left side - Playbooks -->
+            <div>
+                <h2 style="color: #00f3ff; margin-bottom: 1rem;">📋 Response Playbooks</h2>
+                
+                <!-- Ransomware -->
+                <div class="playbook-card ransomware" style="margin-bottom: 1rem;">
+                    <div class="playbook-header">
+                        <span class="playbook-title">💀 Ransomware Attack</span>
+                        <span class="severity-badge severity-critical">CRITICAL</span>
                     </div>
-                    
-                    <div class="playbook-card ddos">
-                        <h3>🌊 DDoS Attack</h3>
-                        <p style="color: rgba(255,255,255,0.7); margin: 0.5rem 0;">Mitigation procedures for distributed denial of service attacks</p>
-                        <button onclick="activatePlaybook('ddos')">Activate Playbook</button>
+                    <p style="color: rgba(255,255,255,0.7); margin: 0.5rem 0;">File-encrypting malware that demands payment</p>
+                    <button class="btn-activate" onclick="activatePlaybook('ransomware')">⚡ ACTIVATE PLAYBOOK</button>
+                </div>
+                
+                <!-- DDoS -->
+                <div class="playbook-card ddos" style="margin-bottom: 1rem;">
+                    <div class="playbook-header">
+                        <span class="playbook-title">🌊 DDoS Attack</span>
+                        <span class="severity-badge severity-high">HIGH</span>
                     </div>
-                    
-                    <div class="playbook-card data-breach">
-                        <h3>🔓 Data Breach</h3>
-                        <p style="color: rgba(255,255,255,0.7); margin: 0.5rem 0;">Response protocol for data exfiltration incidents</p>
-                        <button onclick="activatePlaybook('data-breach')">Activate Playbook</button>
+                    <p style="color: rgba(255,255,255,0.7); margin: 0.5rem 0;">Distributed denial of service overwhelming systems</p>
+                    <button class="btn-activate" onclick="activatePlaybook('ddos')">⚡ ACTIVATE PLAYBOOK</button>
+                </div>
+                
+                <!-- Data Breach -->
+                <div class="playbook-card breach">
+                    <div class="playbook-header">
+                        <span class="playbook-title">🔓 Data Breach</span>
+                        <span class="severity-badge severity-high">HIGH</span>
                     </div>
+                    <p style="color: rgba(255,255,255,0.7); margin: 0.5rem 0;">Unauthorized access to sensitive information</p>
+                    <button class="btn-activate" onclick="activatePlaybook('breach')">⚡ ACTIVATE PLAYBOOK</button>
                 </div>
             </div>
             
-            <div class="ir-timeline">
-                <h2>⏱️ Response Timeline</h2>
-                <div class="response-steps" id="responseSteps">
-                    <!-- Response steps will be loaded here -->
+            <!-- Right side - Timeline -->
+            <div>
+                <div class="timeline-card">
+                    <div class="timeline-title">⏱️ Response Timeline</div>
+                    <div class="timeline-steps" id="timelineSteps">
+                        <p style="color: rgba(255,255,255,0.5); text-align: center; padding: 2rem;">
+                            Select a playbook to begin...
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3431,91 +3695,102 @@ INCIDENT_RESPONSE_HTML = '''<!DOCTYPE html>
 
     <script>
         const playbooks = {
-            'ransomware': [
-                { step: 1, title: 'Isolate Affected Systems', description: 'Disconnect infected machines from network', time: '0-15 min' },
-                { step: 2, title: 'Identify Ransomware Variant', description: 'Analyze ransom note and encrypted files', time: '15-30 min' },
-                { step: 3, title: 'Activate Backup Recovery', description: 'Begin restoring from secure backups', time: '30-60 min' },
-                { step: 4, title: 'Notify Stakeholders', description: 'Inform management and legal team', time: '60-90 min' },
-                { step: 5, title: 'Forensic Analysis', description: 'Collect evidence for investigation', time: '90-120 min' }
-            ],
-            'ddos': [
-                { step: 1, title: 'Activate DDoS Mitigation', description: 'Enable cloud-based DDoS protection', time: '0-5 min' },
-                { step: 2, title: 'Traffic Analysis', description: 'Identify attack vectors and sources', time: '5-15 min' },
-                { step: 3, title: 'ISP Coordination', description: 'Contact ISP for traffic filtering', time: '15-30 min' },
-                { step: 4, title: 'Resource Scaling', description: 'Scale up infrastructure resources', time: '30-45 min' },
-                { step: 5, title: 'Attack Documentation', description: 'Document attack for post-incident review', time: '45-60 min' }
-            ],
-            'data-breach': [
-                { step: 1, title: 'Contain Breach', description: 'Isolate compromised systems', time: '0-15 min' },
-                { step: 2, title: 'Assess Scope', description: 'Determine what data was accessed', time: '15-30 min' },
-                { step: 3, title: 'Legal Notification', description: 'Begin compliance notifications', time: '30-60 min' },
-                { step: 4, title: 'Credential Reset', description: 'Reset all compromised credentials', time: '60-90 min' },
-                { step: 5, title: 'Security Hardening', description: 'Implement additional security controls', time: '90-120 min' }
-            ]
+            'ransomware': {
+                name: 'Ransomware',
+                steps: [
+                    { step: 1, title: 'Isolate Affected Systems', description: 'Disconnect infected machines from network', time: '0-15 min' },
+                    { step: 2, title: 'Identify Ransomware Variant', description: 'Analyze ransom note and encrypted files', time: '15-30 min' },
+                    { step: 3, title: 'Activate Backup Recovery', description: 'Begin restoring from secure backups', time: '30-60 min' },
+                    { step: 4, title: 'Notify Stakeholders', description: 'Inform management and legal team', time: '60-90 min' },
+                    { step: 5, title: 'Forensic Analysis', description: 'Collect evidence for investigation', time: '90-120 min' }
+                ]
+            },
+            'ddos': {
+                name: 'DDoS',
+                steps: [
+                    { step: 1, title: 'Activate DDoS Mitigation', description: 'Enable cloud-based DDoS protection', time: '0-5 min' },
+                    { step: 2, title: 'Traffic Analysis', description: 'Identify attack vectors and sources', time: '5-15 min' },
+                    { step: 3, title: 'ISP Coordination', description: 'Contact ISP for traffic filtering', time: '15-30 min' },
+                    { step: 4, title: 'Resource Scaling', description: 'Scale up infrastructure resources', time: '30-45 min' },
+                    { step: 5, title: 'Attack Documentation', description: 'Document attack for post-incident review', time: '45-60 min' }
+                ]
+            },
+            'breach': {
+                name: 'Data Breach',
+                steps: [
+                    { step: 1, title: 'Contain Breach', description: 'Isolate compromised systems', time: '0-15 min' },
+                    { step: 2, title: 'Assess Scope', description: 'Determine what data was accessed', time: '15-30 min' },
+                    { step: 3, title: 'Legal Notification', description: 'Begin compliance notifications', time: '30-60 min' },
+                    { step: 4, title: 'Credential Reset', description: 'Reset all compromised credentials', time: '60-90 min' },
+                    { step: 5, title: 'Security Hardening', description: 'Implement additional security controls', time: '90-120 min' }
+                ]
+            }
         };
         
-        let activePlaybook = null;
+        let currentPlaybook = null;
         let currentStep = 0;
         let stepInterval;
         
-        function activatePlaybook(playbookType) {
-            activePlaybook = playbookType;
-            currentStep = 0;
-            
-            if (stepInterval) {
+        function activatePlaybook(type) {
+            // Clear any existing interval
+            if(stepInterval) {
                 clearInterval(stepInterval);
             }
             
-            alert(`🚨 ${playbookType.toUpperCase()} PLAYBOOK ACTIVATED\n\nFollow the response timeline below.`);
+            currentPlaybook = playbooks[type];
+            currentStep = 0;
             
+            // Show alert
+            alert(`🚨 ${currentPlaybook.name} PLAYBOOK ACTIVATED!\n\nFollow the response timeline.`);
+            
+            // Render initial steps
             renderSteps();
             
-            // Simulate step progression
+            // Auto-advance steps every 5 seconds
             stepInterval = setInterval(() => {
-                if (currentStep < playbooks[playbookType].length - 1) {
+                if(currentStep < currentPlaybook.steps.length - 1) {
                     currentStep++;
                     renderSteps();
-                    
-                    if (currentStep === playbooks[playbookType].length - 1) {
-                        clearInterval(stepInterval);
-                    }
+                } else {
+                    clearInterval(stepInterval);
+                    alert('✅ Playbook completed! All steps finished.');
                 }
-            }, 10000); // New step every 10 seconds for demo
+            }, 5000);
         }
         
         function renderSteps() {
-            if (!activePlaybook) return;
+            const timelineSteps = document.getElementById('timelineSteps');
+            timelineSteps.innerHTML = '';
             
-            const responseSteps = document.getElementById('responseSteps');
-            responseSteps.innerHTML = '';
-            
-            const steps = playbooks[activePlaybook];
-            
-            steps.forEach((step, index) => {
+            currentPlaybook.steps.forEach((step, index) => {
                 const stepDiv = document.createElement('div');
-                stepDiv.className = `response-step ${index < currentStep ? 'completed' : ''} ${index === currentStep ? 'active' : ''}`;
                 
-                const status = index < currentStep ? 'completed' : 
-                             index === currentStep ? 'pending' : 'pending';
+                if(index < currentStep) {
+                    stepDiv.className = 'step completed';
+                } else if(index === currentStep) {
+                    stepDiv.className = 'step pending';
+                } else {
+                    stepDiv.className = 'step';
+                }
+                
+                const status = index < currentStep ? 'COMPLETED' : 
+                              index === currentStep ? 'IN PROGRESS' : 'PENDING';
+                
+                const statusClass = index < currentStep ? 'status-completed' : 
+                                   index === currentStep ? 'status-pending' : '';
                 
                 stepDiv.innerHTML = `
                     <div class="step-header">
-                        <h4>Step ${step.step}: ${step.title}</h4>
-                        <span class="step-status status-${status}">${status.toUpperCase()}</span>
+                        <span class="step-number">Step ${step.step}: ${step.title}</span>
+                        <span class="step-status ${statusClass}">${status}</span>
                     </div>
-                    <p style="color: rgba(255,255,255,0.7); margin: 0.5rem 0 0.25rem 0;">${step.description}</p>
-                    <div style="color: rgba(255,255,255,0.5); font-size: 0.9rem;">Estimated time: ${step.time}</div>
+                    <div class="step-description">${step.description}</div>
+                    <div class="step-time">⏱️ Est. time: ${step.time}</div>
                 `;
                 
-                responseSteps.appendChild(stepDiv);
+                timelineSteps.appendChild(stepDiv);
             });
         }
-        
-        // Initialize with empty steps
-        window.addEventListener('DOMContentLoaded', () => {
-            const responseSteps = document.getElementById('responseSteps');
-            responseSteps.innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center; padding: 2rem;">Select a playbook to begin incident response...</p>';
-        });
     </script>
 </body>
 </html>'''
